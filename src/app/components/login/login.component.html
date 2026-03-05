@@ -1,0 +1,153 @@
+<div class="min-h-screen bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 mb-2">
+        Loncheria
+      </h1>
+      <p class="text-gray-600">{{ isLoginMode ? 'Welcome back!' : 'Create your account' }}</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      <div *ngIf="!isLoginMode" class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">
+            First Name
+          </label>
+          <input
+            type="text"
+            id="firstName"
+            formControlName="firstName"
+            placeholder="First name"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            [class.border-red-500]="loginForm.get('firstName')?.invalid && loginForm.get('firstName')?.touched"
+          />
+          <small *ngIf="loginForm.get('firstName')?.invalid && loginForm.get('firstName')?.touched" 
+                 class="text-red-500 text-xs">
+            Required
+          </small>
+        </div>
+
+        <div>
+          <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">
+            Last Name
+          </label>
+          <input
+            type="text"
+            id="lastName"
+            formControlName="lastName"
+            placeholder="Last name"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            [class.border-red-500]="loginForm.get('lastName')?.invalid && loginForm.get('lastName')?.touched"
+          />
+          <small *ngIf="loginForm.get('lastName')?.invalid && loginForm.get('lastName')?.touched" 
+                 class="text-red-500 text-xs">
+            Required
+          </small>
+        </div>
+      </div>
+
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+          Email
+        </label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="your@email.com"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          [class.border-red-500]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+        />
+        <small *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" 
+               class="text-red-500 text-xs">
+          <span *ngIf="loginForm.get('email')?.errors?.['required']">Email is required</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['email']">Invalid email</span>
+        </small>
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+          Password
+        </label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="••••••••"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          [class.border-red-500]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        />
+        <small *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" 
+               class="text-red-500 text-xs">
+          <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</span>
+          <span *ngIf="loginForm.get('password')?.errors?.['minlength']">Min 6 characters</span>
+        </small>
+      </div>
+
+      <div *ngIf="!isLoginMode">
+        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">
+          Confirm Password
+        </label>
+        <input
+          type="password"
+          id="confirmPassword"
+          formControlName="confirmPassword"
+          placeholder="••••••••"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          [class.border-red-500]="loginForm.get('confirmPassword')?.invalid && loginForm.get('confirmPassword')?.touched"
+        />
+        <small *ngIf="loginForm.get('confirmPassword')?.invalid && loginForm.get('confirmPassword')?.touched"
+               class="text-red-500 text-xs">
+          <span *ngIf="loginForm.get('confirmPassword')?.errors?.['required']">Confirm Password is required</span>
+          <span *ngIf="loginForm.get('confirmPassword')?.errors?.['minlength']">Min 6 characters</span>
+        </small>
+      </div>
+
+      <div *ngIf="!isLoginMode">
+        <label for="location" class="block text-sm font-medium text-gray-700 mb-1">
+          Location
+        </label>
+        <select
+          id="location"
+          formControlName="location"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          [disabled]="isLoadingLocations"
+        >
+          <option value="">Select a location</option>
+          <option *ngFor="let location of locations" [value]="location._id">
+            {{ location.name }}
+          </option>
+        </select>
+        <small *ngIf="isLoadingLocations" class="text-gray-500 text-xs">
+          Loading locations...
+        </small>
+      </div>
+
+      <div *ngIf="errorMessage" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loginForm.invalid || isLoading"
+        class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02]"
+      >
+        <span *ngIf="!isLoading">{{ isLoginMode ? 'Login' : 'Register' }}</span>
+        <span *ngIf="isLoading">Loading...</span>
+      </button>
+    </form>
+
+    <div class="mt-6 text-center">
+      <p class="text-gray-600">
+        {{ isLoginMode ? "Don't have an account?" : "Already have an account?" }}
+        <button
+          (click)="toggleMode()"
+          class="text-purple-600 font-semibold hover:text-purple-700 ml-1"
+        >
+          {{ isLoginMode ? 'Register' : 'Login' }}
+        </button>
+      </p>
+    </div>
+  </div>
+</div>
+

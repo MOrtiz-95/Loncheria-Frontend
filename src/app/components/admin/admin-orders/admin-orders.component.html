@@ -1,0 +1,71 @@
+<div class="max-w-5xl">
+  <div class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800">Órdenes</h2>
+    <p class="text-gray-500 text-sm mt-1">Todas las ventas registradas</p>
+  </div>
+
+  <div *ngIf="isLoading" class="text-center py-12">
+    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+    <p class="text-gray-500 mt-4">Cargando órdenes...</p>
+  </div>
+
+  <div *ngIf="!isLoading && orders.length === 0" class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+    No hay órdenes aún.
+  </div>
+
+  <div *ngIf="!isLoading && orders.length > 0" class="space-y-4">
+    <div
+      *ngFor="let order of orders; trackBy: trackByOrderId"
+      class="bg-white rounded-lg shadow-md overflow-hidden"
+    >
+      <button
+        (click)="toggleOrder(order._id)"
+        type="button"
+        class="w-full px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-left hover:bg-gray-50 transition"
+      >
+        <div class="flex items-center gap-4">
+          <span class="font-mono font-semibold text-purple-600">{{ order.orderNumber }}</span>
+          <span class="text-gray-500 text-sm">{{ formatDate(order.creationDate) }}</span>
+        </div>
+        <div class="flex items-center gap-6">
+          <span class="text-gray-700">{{ getCustomerName(order) }}</span>
+          <span class="text-gray-500 text-sm">{{ getLocationName(order) }}</span>
+          <span class="font-bold text-lg">${{ order.total.toFixed(2) }}</span>
+          <svg
+            class="w-5 h-5 text-gray-400 transition-transform"
+            [class.rotate-180]="expandedOrderId === order._id"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+      </button>
+
+      <div
+        *ngIf="expandedOrderId === order._id"
+        class="border-t border-gray-100 bg-gray-50 px-6 py-4"
+      >
+        <h3 class="text-sm font-semibold text-gray-600 mb-3">Detalle</h3>
+        <ul class="space-y-2">
+          <li
+            *ngFor="let item of order.products"
+            class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0"
+          >
+            <div class="flex items-center gap-3">
+              <img *ngIf="item.productId?.imageUrl" [src]="item.productId.imageUrl" [alt]="item.productId?.name" class="w-10 h-10 object-cover rounded border border-gray-200" />
+              <span>{{ item.productId?.name ?? 'Producto' }}</span>
+            </div>
+            <span class="text-gray-600">
+              {{ item.quantity }} × ${{ item.productId?.price ?? 0 }} = ${{ ((item.productId?.price ?? 0) * item.quantity).toFixed(2) }}
+            </span>
+          </li>
+        </ul>
+        <div class="mt-4 pt-3 flex justify-end">
+          <span class="font-bold text-purple-600">Total: ${{ order.total.toFixed(2) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

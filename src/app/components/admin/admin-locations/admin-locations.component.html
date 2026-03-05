@@ -1,0 +1,55 @@
+<div class="max-w-4xl">
+  <div class="mb-6 flex justify-between items-center">
+    <h2 class="text-2xl font-semibold text-gray-800">Ubicaciones</h2>
+    <button
+      (click)="toggleForm()"
+      class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition"
+    >
+      {{ showForm ? 'Cancelar' : '+ Nueva ubicación' }}
+    </button>
+  </div>
+
+  <div *ngIf="showForm" class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="text-lg font-semibold mb-4">{{ isEditing ? 'Editar ubicación' : 'Nueva ubicación' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex gap-4 items-end">
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+        <input
+          type="text"
+          formControlName="name"
+          placeholder="Ej: Sucursal Centro"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+        />
+        <small *ngIf="form.get('name')?.invalid && form.get('name')?.touched" class="text-red-500 text-xs">Requerido</small>
+      </div>
+      <button
+        type="submit"
+        [disabled]="form.invalid"
+        class="bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-purple-700 disabled:opacity-50"
+      >
+        {{ isEditing ? 'Guardar' : 'Crear' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-semibold">Listado de ubicaciones</h3>
+    </div>
+    <div *ngIf="isLoading" class="text-center py-12">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+    </div>
+    <div *ngIf="!isLoading && locations.length === 0" class="text-center py-12 text-gray-500">
+      No hay ubicaciones. Crea la primera.
+    </div>
+    <ul *ngIf="!isLoading && locations.length > 0" class="divide-y divide-gray-200">
+      <li *ngFor="let loc of locations" class="px-6 py-4 flex justify-between items-center">
+        <span class="font-medium text-gray-900">{{ loc.name }}</span>
+        <div class="flex gap-2">
+          <button (click)="editLocation(loc)" class="text-purple-600 hover:text-purple-800 text-sm font-medium">Editar</button>
+          <button (click)="deleteLocation(loc._id!)" class="text-red-600 hover:text-red-800 text-sm font-medium">Eliminar</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
